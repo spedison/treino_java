@@ -1,0 +1,49 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'br.com.spedison'
+version = '1.0-SNAPSHOT'
+sourceCompatibility = '21'
+String mainClassApp = "br.com.spedison.Main"
+
+application{
+    mainClass = mainClassApp
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'tech.tablesaw:tablesaw-core:0.44.4'
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+
+// Task que gera o JAR (sem empacotar as dependências dentro)
+jar {
+    manifest {
+        attributes(
+                'Main-Class': mainClassApp,
+                'Class-Path': configurations.runtimeClasspath.files.collect { "lib/${it.name}" }.join(' ')
+        )
+    }
+
+}
+
+// Tarefa para copiar dependências para /lib
+task copyLibs(type: Copy) {
+    from configurations.runtimeClasspath
+    into "$buildDir/libs/lib"
+}
+
+// Inclui as dependências copiadas na task build
+build.dependsOn copyLibs
